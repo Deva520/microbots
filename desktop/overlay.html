@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Microbots</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{width:100vw;height:100vh;display:block}#s{position:fixed;left:16px;bottom:14px;color:#000;font:14px system-ui,sans-serif;text-shadow:0 0 4px #fff,0 0 4px #fff}</style></head>
+<body><canvas id="c"></canvas><div id="s"></div>
+<script type="module">
+import {createSwarm} from "./swarm.js";
+const s=document.getElementById('s');let t;const say=m=>{s.textContent=m;clearTimeout(t);t=setTimeout(()=>s.textContent='',3500)};
+const sw=createSwarm(document.getElementById('c'),{transparent:true,noPointer:true,click:true,n:3000,say,onAction:async(a,d)=>{const r=await desk.act(a,d);if(r)say(r)}});
+desk.onCfg(c=>{if(c.n)sw.setN(c.n);if('sound' in c)sw.sound(c.sound)});
+sw.sound(true);sw.startCam().catch(e=>say('Camera error: '+e.message));
+</script></body></html>

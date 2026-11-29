@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Microbots</title>
+<style>
+html,body{height:100%;margin:0;background:#e9edf1;color:#1d2430;font:15px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+canvas{flex:1;width:100%;min-height:0;display:block;touch-action:none}
+.bar{background:#f7f9fb;border-top:1px solid #c8d0da;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:#1d2430;background:transparent;border:1px solid #9aa7b5;border-radius:8px;padding:10px 14px}
+button.on{background:#1d2430;color:#fff}
+label{display:flex;align-items:center;gap:8px;color:#5d6877}
+input[type=range]{accent-color:#d8402f;width:120px}
+#status{flex-basis:100%}
+</style></head><body>
+<canvas id="c" aria-label="Swarm of microbots"></canvas>
+<div class="bar"><button id="cam">Start camera</button><button id="snd">Sound off</button>
+<label>Bots <input type="range" id="n" min="200" max="10000" step="100"><span id="nv"></span></label>
+<span id="status" aria-live="polite">Tap Start camera, then show your hand.</span></div>
+<script type="module">
+import {createSwarm} from "./swarm.js";
+const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
+const URLS={youtube:'https://www.youtube.com',gmail:'https://mail.google.com',instagram:'https://www.instagram.com'};
+const sw=createSwarm($('c'),{n:1500,say,onAction:async a=>{const u=URLS[a];if(!u)return;
+  try{await Capacitor.Plugins.AppLauncher.openUrl({url:u})}catch(e){window.open(u,'_blank')}}});
+$('n').value=sw.n;$('nv').textContent=sw.n;$('n').oninput=e=>{sw.setN(+e.target.value);$('nv').textContent=sw.n};
+$('snd').onclick=()=>{const on=!$('snd').classList.contains('on');sw.sound(on);$('snd').classList.toggle('on',on);$('snd').textContent='Sound '+(on?'on':'off')};
+$('cam').onclick=async()=>{if(sw.cam){sw.stopCam();$('cam').textContent='Start camera';$('cam').classList.remove('on');return say('Camera stopped.')}
+  try{await sw.startCam();$('cam').textContent='Stop camera';$('cam').classList.add('on')}catch(e){say('Camera or hand model failed: allow the camera and check your internet.')}};
+</script></body></html>
